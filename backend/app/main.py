@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from .api import auth
+from .api import auth, conversations
 from .config import get_settings
 from .database import SessionLocal, init_db
 
@@ -47,6 +47,7 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
+app.include_router(conversations.router)
 
 
 @app.get("/api/health", tags=["system"])

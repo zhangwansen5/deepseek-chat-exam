@@ -110,6 +110,10 @@ class MessageOut(BaseModel):
     created_at: UTCDateTime
 
 
+class ConversationList(BaseModel):
+    items: list[ConversationSummary]
+
+
 class ConversationDetail(BaseModel):
     id: int
     title: str
