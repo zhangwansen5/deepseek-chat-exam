@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     db_connect_interval_seconds: float = 2.0
 
     # Auth
-    jwt_secret_key: str = "dev-secret-change-me"
+    jwt_secret_key: str = "dev-secret-change-me-use-32-bytes-min"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7
 

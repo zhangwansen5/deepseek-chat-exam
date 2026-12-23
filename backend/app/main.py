@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from .api import auth
 from .config import get_settings
 from .database import SessionLocal, init_db
 
@@ -22,7 +23,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if settings.jwt_secret_key == "dev-secret-change-me":
+    if settings.jwt_secret_key in ("dev-secret-change-me", "dev-secret-change-me-use-32-bytes-min"):
         logger.warning("JWT_SECRET_KEY is using the insecure default value; change it in production.")
     await init_db()
     yield
@@ -43,6 +44,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.include_router(auth.router)
 
 
 @app.get("/api/health", tags=["system"])
