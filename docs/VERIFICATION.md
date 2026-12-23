@@ -65,9 +65,13 @@
 
 - `docker compose config --quiet`：通过（exit 0），解析出 `db`、`backend`、`frontend` 三个服务。
 - 已提供：`backend/Dockerfile`、`frontend/Dockerfile`（多阶段构建 + Nginx）、`frontend/nginx.conf`（SSE 关闭缓冲、`proxy_read_timeout 600s`）、`docker-compose.yml`（MySQL 健康检查、`depends_on: condition: service_healthy`、命名卷、三服务健康检查）、根目录 `.env.example`。
-- **未在本机执行 `docker compose up` 实测**：本机 Docker Desktop 无法启动，日志显示 `getting WSL CLI image path: ...\resources\wsl\docker-wsl-cli.iso does not exist`，且系统未安装 WSL（`wsl --status` 提示未安装适用于 Linux 的 Windows 子系统）。安装 WSL2 需要管理员权限并重启，超出本次自动化环境范围。
+- **修复进展（2026-12-23 下午）**：
+  1. 原安装缺少 `resources\wsl\docker-wsl-cli.iso` 与 `resources\docker-desktop.iso`，已用官方完整安装包（620 MB，`--backend=wsl-2`）覆盖重装修复；
+  2. 已通过管理员权限启用 Windows 可选功能 `Microsoft-Windows-Subsystem-Linux`、`VirtualMachinePlatform`，并安装 WSL 3.0.5（内核 6.18.58.1）；
+  3. Windows 提示虚拟化需重启后生效（`RebootPending=True`，Docker 引擎报 `Virtual Machine Platform not enabled`），经确认本次暂不重启，因此**尚未执行 `docker compose up` 实测**；
+  4. 本机无法直连 Docker Hub（`registry-1.docker.io` 超时），已在 `~/.docker/daemon.json` 配置镜像源 `https://docker.m.daocloud.io`，并验证 `mysql:8.0`、`python:3.12-slim`、`node:24-alpine`、`nginx:1.27-alpine` 均可从该镜像源获取。
 
-在具备 Docker（WSL2 或 Linux 主机）的环境中的验证步骤：
+重启电脑后，在具备 Docker（WSL2）的环境中的验证步骤：
 
 ```bash
 cp .env.example .env        # 填写 DEEPSEEK_API_KEY，建议同时修改 JWT_SECRET_KEY 与数据库密码
@@ -77,7 +81,17 @@ curl http://localhost:3000/api/health
 # 浏览器访问 http://localhost:3000，按第 4 节流程回归
 ```
 
-## 6. 安全自查
+## 6. 远程仓库与 PR 记录
+
+| 项目 | 结果 |
+| --- | --- |
+| 远程仓库 | https://github.com/zhangwansen5/deepseek-chat-exam （Public） |
+| 推送分支 | `main`（初始引导提交 `b6a7b0c`）、`dev`（`72e7e49`，含 10 个 feature 合并记录） |
+| PR | #1 `release: DeepSeek Chat v1.0（dev → main）`，https://github.com/zhangwansen5/deepseek-chat-exam/pull/1 ，使用 merge commit 合并，合并后 `main` 为 `13d629c` |
+| `main` 分支保护 | `enforce_admins=true`、要求 PR 合并（`required_approving_review_count=0`，个人仓库无需他人审批）、`allow_force_pushes=false`、`allow_deletions=false` |
+| 保护验证 | 向 `main` 直接推送测试提交被拒绝：`GH006: Protected branch update failed ... Changes must be made through a pull request.` |
+
+## 7. 安全自查
 
 - `git log --all -p` 扫描 `sk-` 形式密钥：0 处命中；`.env` 从未进入版本历史。
 - 所有 `.env.example` 仅包含空占位符。
