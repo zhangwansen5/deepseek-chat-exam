@@ -16,7 +16,7 @@ TEST_DATABASE_URL = os.getenv(
     "mysql+aiomysql://deepseek:deepseek@127.0.0.1:3306/deepseek_chat_test?charset=utf8mb4",
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
-os.environ["JWT_SECRET_KEY"] = "test-secret-key"
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-0123456789abcdef0123456789"
 os.environ["DEEPSEEK_API_KEY"] = "test-deepseek-key"
 os.environ["DEEPSEEK_BASE_URL"] = "https://deepseek.test"
 os.environ["DB_CONNECT_RETRIES"] = "1"
