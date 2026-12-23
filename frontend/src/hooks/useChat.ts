@@ -108,7 +108,14 @@ export function useChat() {
       try {
         const detail = await getConversation(id)
         if (activeIdRef.current !== id) return
-        setMessages(detail.messages.map((message) => ({ ...message })))
+        // A message still marked "streaming" in the database can only come from an
+        // interrupted server process; present it as stopped instead of spinning forever.
+        setMessages(
+          detail.messages.map((message) => ({
+            ...message,
+            status: message.status === 'streaming' ? 'stopped' : message.status,
+          })),
+        )
       } catch (error) {
         if (activeIdRef.current !== id) return
         if (error instanceof ApiError && error.status === 404) {
