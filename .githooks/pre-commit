@@ -1,0 +1,13 @@
+#!/bin/sh
+# 禁止在 main / dev 上直接提交。
+# 启用方式：git config core.hooksPath .githooks
+branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
+case "$branch" in
+  main|dev)
+    echo "✖ 禁止直接在 '$branch' 分支提交。"
+    echo "  请基于 dev 创建 feature/* 分支开发，完成后合并回 dev："
+    echo "    git checkout dev && git checkout -b feature/<编号>-<名称>"
+    exit 1
+    ;;
+esac
+exit 0
