@@ -1713,6 +1713,30 @@ button {
   gap: 8px;
 }
 
+.jump-bottom {
+  position: sticky;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  z-index: 5;
+}
+
+.jump-bottom:hover {
+  color: var(--brand);
+  border-color: #c7d2fe;
+}
+
 .toast {
   position: fixed;
   top: 18px;

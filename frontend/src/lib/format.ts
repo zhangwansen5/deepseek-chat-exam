@@ -28,6 +28,14 @@ export function formatTime(iso: string): string {
   return `${hh}:${mm}`
 }
 
+export function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return url
+  }
+}
+
 export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {
