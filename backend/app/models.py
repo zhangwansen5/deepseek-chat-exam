@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
 )
+from sqlalchemy.dialects.mysql import DATETIME as MYSQL_DATETIME
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +20,8 @@ from .database import Base
 
 # MySQL LONGTEXT for long model output; plain TEXT on other dialects.
 LongText = Text().with_variant(LONGTEXT(), "mysql")
+# Microsecond precision on MySQL so ordering by timestamps is deterministic.
+PreciseDateTime = DateTime().with_variant(MYSQL_DATETIME(fsp=6), "mysql")
 
 
 def utcnow() -> datetime:
@@ -32,7 +35,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(PreciseDateTime, nullable=False, default=utcnow)
 
     conversations: Mapped[list["Conversation"]] = relationship(
         back_populates="user",
@@ -55,10 +58,8 @@ class Conversation(Base):
         index=True,
     )
     title: Mapped[str] = mapped_column(String(64), nullable=False, default="新对话")
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, default=utcnow, onupdate=utcnow
-    )
+    created_at: Mapped[datetime] = mapped_column(PreciseDateTime, nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(PreciseDateTime, nullable=False, default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="conversations")
     messages: Mapped[list["Message"]] = relationship(
@@ -93,6 +94,6 @@ class Message(Base):
     server_tool_calls: Mapped[list | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="completed")
     error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(PreciseDateTime, nullable=False, default=utcnow)
 
     conversation: Mapped["Conversation"] = relationship(back_populates="messages")
