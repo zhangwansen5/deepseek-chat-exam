@@ -27,7 +27,8 @@ function findRunningCall(calls: ToolCall[]): ToolCall | undefined {
 
 export default function MessageItem({ message, streaming, elapsedSeconds }: Props) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const [manualOpen, setManualOpen] = useState(false)
+  // null = follow automatic behaviour (open while thinking, collapsed afterwards)
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null)
 
   const isAssistant = message.role === 'assistant'
   const reasoning = message.reasoning_content ?? ''
@@ -52,12 +53,14 @@ export default function MessageItem({ message, streaming, elapsedSeconds }: Prop
 
   // ---- reasoning block state
   const autoOpen = isThinking
-  const reasoningOpen = manualOpen || autoOpen
+  const reasoningOpen = manualOpen ?? autoOpen
   const thinkingTitle = isThinking
     ? hasReasoning
       ? `思考中… ${elapsedSeconds}s`
       : '准备思考…'
-    : `已深度思考（用时 ${message.thinkingSeconds ?? Math.max(1, Math.round(elapsedSeconds))} 秒）`
+    : message.thinkingSeconds != null
+      ? `已深度思考（用时 ${message.thinkingSeconds} 秒）`
+      : '已深度思考'
 
   // ---- search panel state
   const toolCalls = message.toolCalls ?? []
@@ -100,7 +103,7 @@ export default function MessageItem({ message, streaming, elapsedSeconds }: Prop
             <button
               type="button"
               className="reasoning-header"
-              onClick={() => setManualOpen((v) => !v)}
+              onClick={() => setManualOpen(!reasoningOpen)}
               aria-expanded={reasoningOpen}
             >
               {isThinking ? <LoaderCircle size={15} className="spin" /> : <Brain size={15} />}

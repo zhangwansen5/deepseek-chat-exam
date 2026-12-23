@@ -59,6 +59,7 @@ export function useChat() {
   const frameRef = useRef<number | null>(null)
   const elapsedTimerRef = useRef<number | null>(null)
   const streamSeqRef = useRef(0)
+  const fetchListRef = useRef<() => void>(() => undefined)
 
   const showToast = useCallback((message: string) => {
     setToast({ id: Date.now(), message })
@@ -67,13 +68,13 @@ export function useChat() {
   }, [])
 
   /** Flush accumulated stream state into the assistant message (batched per frame). */
-  const flushLive = useCallback((patch?: Partial<UiMessage>) => {
-    if (frameRef.current !== null) {
+  const flushLive = useCallback((patch?: Partial<UiMessage>, target?: LiveStream) => {
+    const live = target ?? liveRef.current
+    if (!live) return
+    if (!target && frameRef.current !== null) {
       cancelAnimationFrame(frameRef.current)
       frameRef.current = null
     }
-    const live = liveRef.current
-    if (!live) return
     const snapshot = {
       content: live.content,
       reasoning_content: live.reasoning || null,
@@ -81,7 +82,7 @@ export function useChat() {
       toolCalls: live.toolCalls,
       thinkingSeconds:
         live.firstContentAt !== null
-          ? Math.max(1, Math.round((live.firstContentAt - live.startedAt) / 1000))
+          ? Math.max(1, Math.min(600, Math.round((live.firstContentAt - live.startedAt) / 1000)))
           : undefined,
     }
     const id = live.token
@@ -124,25 +125,28 @@ export function useChat() {
     [showToast],
   )
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const items = await listConversations()
-        if (cancelled) return
-        setConversations(items)
-        setLoadingList(false)
-        if (items.length > 0) void selectConversation(items[0].id)
-      } catch (error) {
-        if (cancelled) return
-        setListError(error instanceof Error ? error.message : '加载会话失败')
-        setLoadingList(false)
+  const fetchConversations = useCallback(async () => {
+    try {
+      const items = await listConversations()
+      setConversations(items)
+      setListError('')
+      setLoadingList(false)
+      if (items.length > 0 && activeIdRef.current === null) {
+        void selectConversation(items[0].id)
       }
-    })()
-    return () => {
-      cancelled = true
+    } catch (error) {
+      setListError(error instanceof Error ? error.message : '加载会话失败')
+      setLoadingList(false)
     }
   }, [selectConversation])
+
+  fetchListRef.current = () => {
+    void fetchConversations()
+  }
+
+  useEffect(() => {
+    void fetchConversations()
+  }, [fetchConversations])
 
   const newConversation = useCallback(async () => {
     if (streamingRef.current) return
@@ -203,8 +207,13 @@ export function useChat() {
   )
 
   const stopStreaming = useCallback(() => {
+    const live = liveRef.current
+    if (live && !live.done) {
+      live.done = true
+      flushLive({ status: 'stopped' }, live)
+    }
     abortRef.current?.abort()
-  }, [])
+  }, [flushLive])
 
   const sendMessage = useCallback(
     async (rawContent: string) => {
@@ -387,7 +396,7 @@ export function useChat() {
         }
       } catch (error) {
         if (isAbortError(error)) {
-          flushLive({ status: 'stopped' })
+          flushLive({ status: 'stopped' }, live)
         } else if (error instanceof ChatStreamError) {
           if (error.status === 404) {
             // Conversation no longer exists: roll back optimistic messages.
@@ -396,6 +405,9 @@ export function useChat() {
               setConversations((prev) => prev.filter((item) => item.id !== conversationIdAtStart))
               activeIdRef.current = null
               setActiveId(null)
+              // The selected conversation vanished on the server (deleted elsewhere):
+              // reload the list so the sidebar reflects reality after a page refresh.
+              fetchListRef.current()
             }
           } else {
             live.done = true

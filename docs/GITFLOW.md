@@ -74,9 +74,9 @@ git push -u origin dev
 | 4 | `feature/04-conversations` | 会话管理 API | `--no-ff` → `dev` |
 | 5 | `feature/05-backend-sse` | SSE 流式代理与 DeepSeek 集成 | `--no-ff` → `dev` |
 | 6 | `feature/06-frontend-shell` | 前端工程、登录注册页、会话侧栏 | `--no-ff` → `dev` |
-| 7 | `feature/07-streaming-ui` | SSE 客户端、Markdown 流式渲染、模型切换 | `--no-ff` → `dev` |
-| 8 | `feature/08-thinking` | 深度思考 | `--no-ff` → `dev` |
-| 9 | `feature/09-web-search` | 联网搜索 | `--no-ff` → `dev` |
-| 10 | `feature/10-polish-tests` | 体验打磨与测试 | `--no-ff` → `dev` |
-| 11 | `feature/11-docker` | Dockerfile 与 compose | `--no-ff` → `dev` |
-| 12 | `feature/12-release` | 文档收尾、PR 与保护规则 | `--no-ff` → `dev`，`dev → main` PR |
+| 7 | `feature/07-streaming-ui` | SSE 客户端、Markdown 流式渲染、模型切换、深度思考与联网搜索前端展示 | `--no-ff` → `dev` |
+| 8 | `feature/08-polish-tests` | 体验打磨、测试与文档同步 | `--no-ff` → `dev` |
+| 9 | `feature/09-docker` | Dockerfile 与 compose | `--no-ff` → `dev` |
+| 10 | `feature/10-release` | 文档收尾、PR 与保护规则 | `--no-ff` → `dev`，`dev → main` PR |
+
+> 注：原计划的 `feature/08-thinking`、`feature/09-web-search` 已合并进 `feature/07-streaming-ui` 一并交付（详见 `docs/PLAN.md` 第 3 节说明）。

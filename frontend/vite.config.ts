@@ -17,5 +17,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // The markdown pipeline (react-markdown + highlight.js) is intentionally bundled together.
+    chunkSizeWarningLimit: 900,
   },
 })

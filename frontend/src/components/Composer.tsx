@@ -68,7 +68,6 @@ export default function Composer({
           placeholder="给 DeepSeek 发送消息"
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={streaming}
           aria-label="消息输入框"
         />
 
