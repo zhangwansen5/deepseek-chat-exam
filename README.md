@@ -182,6 +182,13 @@ npm run build
 - [docs/SPEC.md](docs/SPEC.md)：规格设计（架构、数据模型、API、DeepSeek 集成、前端设计、安全、部署、验收标准）
 - [docs/PLAN.md](docs/PLAN.md)：开发计划（gitflow、任务分解、测试策略、里程碑、风险）
 - [docs/GITFLOW.md](docs/GITFLOW.md)：分支规范与分支记录
+- [docs/VERIFICATION.md](docs/VERIFICATION.md)：自动化测试、真实 API 联调、浏览器端到端与容器校验记录
+
+## 已知说明
+
+- 深度思考与联网搜索依赖 DeepSeek 官方接口参数：`thinking: {"type": "enabled"}`、`reasoning_effort: "high"`、`tools: [{"type": "deepseek_web_search"}, {"type": "deepseek_read_url"}]`；模型 ID 为 `deepseek-flash` 与 `deepseek-v4-pro`。
+- 前端经 Nginx 同源代理访问 `/api`，SSE 已关闭代理缓冲；若自行改造反向代理，请保留 `proxy_buffering off` 与较长的 `proxy_read_timeout`。
+- 密钥只应写入被 `.gitignore` 忽略的 `.env`（`backend/.env`、根目录 `.env`），`.env.example` 仅保留空占位符；`pre-commit` 钩子会拦截疑似密钥。
 
 ## Gitflow 约定
 

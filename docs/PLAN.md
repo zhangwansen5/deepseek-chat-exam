@@ -183,12 +183,12 @@ data: [DONE]
 
 ## 7. 验收与发布清单
 
-- [ ] 所有 feature 分支由 `dev` 切出，使用 `--no-ff` 合回 `dev`，合并后删除
-- [ ] `main` 在引导提交之后没有任何直接提交
-- [ ] `pytest` 全量通过；`npm run build` 通过
-- [ ] 手工验收 SPEC 第 10 节全部功能项
-- [ ] `docker compose up -d --build` 三容器 healthy，经前端入口全功能验证
+- [x] 所有 feature 分支由 `dev` 切出，使用 `--no-ff` 合回 `dev`，合并后删除
+- [x] `main` 在引导提交之后没有任何直接提交
+- [x] `pytest` 全量通过（29 passed）；`npm run build` 通过
+- [x] 手工/浏览器验收 SPEC 第 10 节全部功能项（记录见 `docs/VERIFICATION.md`）
+- [ ] `docker compose up -d --build` 三容器 healthy，经前端入口全功能验证（`docker compose config` 已通过；本机缺少 WSL2 导致 Docker Desktop 无法启动，未实测，详见 `docs/VERIFICATION.md` 第 5 节）
 - [ ] 推送 `dev` 到远程
 - [ ] 创建 `dev → main` PR 并合并
 - [ ] 远程 `main` 已开启分支保护（禁止直接推送、禁止删除、必须 PR）
-- [ ] 仓库内无 `.env`、无真实密钥
+- [x] 仓库内无 `.env`、无真实密钥（`git log --all -p` 扫描 0 命中）
