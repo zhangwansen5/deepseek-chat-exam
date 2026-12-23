@@ -1,5 +1,6 @@
 #!/bin/sh
-# 禁止在 main / dev 上直接提交。
+# 1) 禁止在 main / dev 上直接提交。
+# 2) 阻止疑似 API Key 被提交进仓库。
 # 启用方式：git config core.hooksPath .githooks
 branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
 case "$branch" in
@@ -10,4 +11,11 @@ case "$branch" in
     exit 1
     ;;
 esac
+
+# 密钥扫描：DeepSeek / OpenAI 风格的 key（sk- 后接 20 位以上字母数字）
+if git diff --cached -U0 | grep -Eq 'sk-[A-Za-z0-9_-]{20,}'; then
+  echo "✖ 暂存内容中检测到疑似 API Key（sk-...），已拒绝提交。"
+  echo "  请把密钥放到未被 git 跟踪的 .env 文件中，仓库内只保留 .env.example 占位符。"
+  exit 1
+fi
 exit 0

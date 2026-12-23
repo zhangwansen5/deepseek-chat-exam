@@ -96,12 +96,12 @@ git push -u origin dev
 | 04 | `feature/04-conversations` | 会话管理后端 | `api/conversations.py`、`services/conversations.py`、`tests/test_conversations.py` | 03 | 增删改查、归属校验、级联删除用例通过 |
 | 05 | `feature/05-backend-sse` | SSE 流式对话代理 | `services/deepseek.py`、`api/chat.py`、`tests/test_chat.py`（Mock 上游） | 04 | 思考/正文/工具事件/落库/中断/错误映射用例通过 |
 | 06 | `feature/06-frontend-shell` | 前端工程初始化、登录注册页、聊天壳 | `frontend/`：Vite 配置、`api/client.ts`、`AuthPage`、`ChatApp` 布局、`Sidebar`、`Composer`、`ChatHeader` | 03 | 登录/注册/退出/持久化可用；会话列表增删改可用 |
-| 07 | `feature/07-streaming-ui` | SSE 客户端、Markdown 流式渲染、模型切换 | `api/chat.ts`（SSE 解析）、`MessageList`、`MessageItem`、`MarkdownContent`、`ModelSelector`、流式合批刷新 | 05、06 | 流式回答逐字渲染、GFM/代码高亮/复制、停止生成、模型切换正确 |
-| 08 | `feature/08-thinking` | 深度思考前后端打标与展示 | 请求 `thinking` 参数、`reasoning` 事件消费、`ReasoningBlock`（流式/折叠/耗时）、历史回放 | 07 | 开/关对比正确，折叠与展开正常，历史消息可回放思考 |
-| 09 | `feature/09-web-search` | 联网搜索前后端打标与展示 | `tools` 参数、`tool`/`sources` 事件、`SearchPanel`、`server_tool_calls` 多轮回传 | 08 | 搜索进度、来源列表、引用与多轮追问上下文正确 |
-| 10 | `feature/10-polish-tests` | 体验打磨与全量验证 | 响应式、空态、错误态、加载态、快捷键、后端测试补全、前端构建检查、README 使用文档 | 09 | 全部自动化测试通过；手工验收清单全过 |
-| 11 | `feature/11-docker` | 容器化 | `backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx.conf`、`docker-compose.yml`、`.env.example`、`.dockerignore`、部署文档 | 10 | `docker compose up -d --build` 三容器健康，端到端可用 |
-| 12 | `feature/12-release` | 发布与远程流程 | README 最终版、推送 `dev`、创建并合并 `dev → main` PR、配置 `main` 保护 | 11 | 远程分支、PR、保护规则符合第 2.4 节 |
+| 07 | `feature/07-streaming-ui` | SSE 客户端、Markdown 流式渲染、模型切换、深度思考与联网搜索前端展示 | `api/chat.ts`（SSE 解析）、`useChat` 流式状态机、`MessageList`、`MessageItem`、`MarkdownContent`、`ReasoningBlock` 与 `SearchPanel` 视图、流式合批刷新 | 05、06 | 流式回答逐字渲染、GFM/代码高亮/复制、停止生成、模型切换、思考折叠展开、搜索进度与来源展示正确 |
+| 08 | `feature/08-polish-tests` | 体验打磨、文档同步与全量验证 | 响应式、空态、错误态、加载态、快捷键、后端测试补全、前端构建检查、README / PLAN / GITFLOW 同步 | 07 | 全部自动化测试通过；浏览器端到端验收清单全过 |
+| 09 | `feature/09-docker` | 容器化 | `backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx.conf`、`docker-compose.yml`、根 `.env.example`、`.dockerignore`、部署文档 | 08 | `docker compose up -d --build` 三容器健康，端到端可用 |
+| 10 | `feature/10-release` | 发布与远程流程 | README 最终版、推送 `dev`、创建并合并 `dev → main` PR、配置 `main` 保护 | 09 | 远程分支、PR、保护规则符合第 2.4 节 |
+
+> 计划调整说明：原计划中「深度思考」「联网搜索」拆分为 08、09 两个独立的前端分支。实际开发时，两者共用 `MessageItem` 的渲染结构与 `useChat` 的流式事件处理，拆分会造成同一文件的反复改写，因此合并进 `feature/07-streaming-ui` 一次交付；后端对应能力已在 `feature/05-backend-sse` 中完成并通过测试。后续任务编号顺延为 08–10。
 
 ### 3.1 任务 02 明细（后端核心）
 
@@ -121,7 +121,7 @@ git push -u origin dev
 - 落库助手消息；`anyio.CancelScope(shield=True)` 保证中断时也能保存 `stopped` 状态。
 - 测试用 `httpx.MockTransport` 模拟 DeepSeek 上游，覆盖：普通流、思考流、工具事件与来源、上游 401/429/500、连接失败、客户端取消。
 
-### 3.3 任务 06–09 明细（前端）
+### 3.3 任务 06–07 明细（前端）
 
 - `lib/sse.ts`：fetch POST + ReadableStream 的 SSE 解析器（处理跨 chunk 边界、`\r\n`、多行 data）。
 - `hooks/useChat.ts`：会话与消息状态、发送流程、rAF 合批更新、AbortController。
@@ -162,9 +162,9 @@ data: [DONE]
 | --- | --- | --- |
 | M1 规范与设计 | 01 | 第 1 天上午 |
 | M2 后端 | 02 → 05 | 第 1 天下午 – 第 2 天 |
-| M3 前端 | 06 → 09 | 第 2 天 – 第 3 天 |
-| M4 打磨与验证 | 10 | 第 4 天 |
-| M5 容器化与发布 | 11 → 12 | 第 4 天 – 第 5 天 |
+| M3 前端 | 06 → 07 | 第 2 天 – 第 3 天 |
+| M4 打磨与验证 | 08 | 第 4 天 |
+| M5 容器化与发布 | 09 → 10 | 第 4 天 – 第 5 天 |
 
 ---
 
