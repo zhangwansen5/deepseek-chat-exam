@@ -9,7 +9,7 @@ import {
   LoaderCircle,
   Search,
 } from 'lucide-react'
-import type { Source, ToolCall, ToolEvent, UiMessage } from '../types'
+import type { Source, ToolCall, UiMessage } from '../types'
 import { modelLabel } from '../types'
 import { copyText, formatTime, hostnameOf } from '../lib/format'
 import MarkdownContent from './MarkdownContent'
@@ -225,5 +225,3 @@ export default function MessageItem({ message, streaming, elapsedSeconds }: Prop
     </div>
   )
 }
-
-export type { ToolEvent }

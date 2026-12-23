@@ -54,6 +54,8 @@ export default function Sidebar({
     try {
       await onRename(conversation.id, title)
       setEditingId(null)
+    } catch {
+      // The error is already surfaced as a toast; keep the editor open for a retry.
     } finally {
       setSaving(false)
     }
