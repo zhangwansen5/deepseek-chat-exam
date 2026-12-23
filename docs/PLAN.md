@@ -187,8 +187,8 @@ data: [DONE]
 - [x] `main` 在引导提交之后没有任何直接提交
 - [x] `pytest` 全量通过（29 passed）；`npm run build` 通过
 - [x] 手工/浏览器验收 SPEC 第 10 节全部功能项（记录见 `docs/VERIFICATION.md`）
-- [ ] `docker compose up -d --build` 三容器 healthy，经前端入口全功能验证（`docker compose config` 已通过；本机缺少 WSL2 导致 Docker Desktop 无法启动，未实测，详见 `docs/VERIFICATION.md` 第 5 节）
-- [ ] 推送 `dev` 到远程
-- [ ] 创建 `dev → main` PR 并合并
-- [ ] 远程 `main` 已开启分支保护（禁止直接推送、禁止删除、必须 PR）
+- [ ] `docker compose up -d --build` 三容器 healthy，经前端入口全功能验证（`docker compose config` 已通过；已重装 Docker Desktop、启用 WSL2 并安装 WSL 3.0.5，Windows 要求重启后虚拟化生效，待重启后实测，详见 `docs/VERIFICATION.md` 第 5 节）
+- [x] 推送 `dev` 到远程（https://github.com/zhangwansen5/deepseek-chat-exam）
+- [x] 创建 `dev → main` PR 并合并（PR #1：https://github.com/zhangwansen5/deepseek-chat-exam/pull/1）
+- [x] 远程 `main` 已开启分支保护（禁止直接推送含管理员、禁止强推、禁止删除、合并必须经 PR）
 - [x] 仓库内无 `.env`、无真实密钥（`git log --all -p` 扫描 0 命中）
