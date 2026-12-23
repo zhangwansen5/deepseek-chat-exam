@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore
