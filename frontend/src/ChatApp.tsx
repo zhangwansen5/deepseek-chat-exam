@@ -4,7 +4,7 @@ import type { ConversationSummary, User } from './types'
 import { useChat } from './hooks/useChat'
 import Sidebar from './components/Sidebar'
 import ChatHeader from './components/ChatHeader'
-import EmptyState from './components/EmptyState'
+import MessageList from './components/MessageList'
 import Composer from './components/Composer'
 import ConfirmDialog from './components/ConfirmDialog'
 
@@ -17,6 +17,7 @@ export default function ChatApp({ user, onLogout }: Props) {
   const chat = useChat()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [draft, setDraft] = useState('')
+  const [focusKey, setFocusKey] = useState(0)
   const [deleteTarget, setDeleteTarget] = useState<ConversationSummary | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -43,6 +44,18 @@ export default function ChatApp({ user, onLogout }: Props) {
     void chat.newConversation()
   }
 
+  function handleSend() {
+    const text = draft
+    if (!text.trim() || chat.streaming) return
+    setDraft('')
+    void chat.sendMessage(text)
+  }
+
+  function handlePickSuggestion(text: string) {
+    setDraft(text)
+    setFocusKey((value) => value + 1)
+  }
+
   return (
     <div className="app-shell">
       <aside className={`sidebar-wrap${sidebarOpen ? ' open' : ''}`}>
@@ -51,7 +64,7 @@ export default function ChatApp({ user, onLogout }: Props) {
           activeId={chat.activeId}
           loading={chat.loadingList}
           listError={chat.listError}
-          disabled={false}
+          disabled={chat.streaming}
           user={user}
           onSelect={handleSelect}
           onNew={handleNew}
@@ -69,35 +82,31 @@ export default function ChatApp({ user, onLogout }: Props) {
       <main className="main">
         <ChatHeader title={title} model={chat.settings.model} onOpenSidebar={() => setSidebarOpen(true)} />
 
-        <section className="chat-body">
-          {chat.loadingConversation ? (
+        {chat.loadingConversation ? (
+          <div className="chat-body">
             <div className="center-loading">
               <LoaderCircle size={22} className="spin" /> 加载会话中…
             </div>
-          ) : chat.messages.length === 0 ? (
-            <EmptyState username={user.username} onPick={(text) => setDraft(text)} />
-          ) : (
-            <div className="messages">
-              {chat.messages.map((message) => (
-                <div key={message.id} className={`msg-row ${message.role}`}>
-                  <div className="msg-content">{message.content}</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+          </div>
+        ) : (
+          <MessageList
+            messages={chat.messages}
+            streaming={chat.streaming}
+            elapsedSeconds={chat.elapsedSeconds}
+            username={user.username}
+            onPick={handlePickSuggestion}
+          />
+        )}
 
         <Composer
           value={draft}
           onChange={setDraft}
-          onSend={() => {
-            if (!draft.trim()) return
-            chat.showToast('流式对话将在下一任务中接入')
-          }}
-          onStop={() => undefined}
-          streaming={false}
+          onSend={handleSend}
+          onStop={chat.stopStreaming}
+          streaming={chat.streaming}
           settings={chat.settings}
           onSettingsChange={chat.updateSettings}
+          focusKey={focusKey}
         />
       </main>
 

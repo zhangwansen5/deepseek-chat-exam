@@ -10,6 +10,8 @@ interface Props {
   streaming: boolean
   settings: ChatSettings
   onSettingsChange: (patch: Partial<ChatSettings>) => void
+  /** Increment to move focus into the textarea (e.g. after picking a suggestion). */
+  focusKey?: number
 }
 
 const MAX_LENGTH = 8000
@@ -22,8 +24,17 @@ export default function Composer({
   streaming,
   settings,
   onSettingsChange,
+  focusKey = 0,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (focusKey <= 0) return
+    const el = textareaRef.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+  }, [focusKey])
 
   useEffect(() => {
     const el = textareaRef.current
